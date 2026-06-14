@@ -24,10 +24,8 @@ export type SceneMood =
   | 'confused'
   | 'wholesome'
 
-/** Unicode emoji pool — 💀 weighted for frequent skull reactions */
+/** Unicode emoji pool — 💀 appears more often than others, but not overwhelmingly */
 export const EMOJIS = [
-  '💀',
-  '💀',
   '💀',
   '💀',
   '😂',
@@ -252,8 +250,8 @@ export function pickEmoji(): string {
 }
 
 export function emoteSpam(): string {
-  if (Math.random() < 0.4) {
-    const count = 1 + Math.floor(Math.random() * 5)
+  if (Math.random() < 0.18) {
+    const count = 1 + Math.floor(Math.random() * 3)
     return Array.from({ length: count }, () => '💀').join(' ')
   }
   const count = 2 + Math.floor(Math.random() * 4)

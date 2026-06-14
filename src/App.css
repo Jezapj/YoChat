@@ -274,8 +274,17 @@
   z-index: 5;
 }
 
+.vision-overlay__box {
+  position: absolute;
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+
 .vision-overlay__box--face {
   border-color: var(--red-bright);
+  box-shadow:
+    0 0 12px rgba(233, 25, 22, 0.35),
+    inset 0 0 8px rgba(233, 25, 22, 0.1);
 }
 
 .vision-overlay__box--animal {
@@ -307,16 +316,6 @@
   white-space: nowrap;
 }
 
-.vision-overlay__box {
-  position: absolute;
-  border: 2px solid var(--red-bright);
-  border-radius: 4px;
-  box-shadow:
-    0 0 12px rgba(233, 25, 22, 0.35),
-    inset 0 0 8px rgba(233, 25, 22, 0.1);
-  animation: visionPulse 2s ease-in-out infinite;
-}
-
 .vision-overlay__status {
   position: absolute;
   top: 12px;
@@ -331,16 +330,6 @@
   padding: 4px 10px;
   border-radius: 4px;
   box-shadow: 0 0 10px rgba(233, 25, 22, 0.2);
-}
-
-@keyframes visionPulse {
-  0%,
-  100% {
-    border-color: var(--red-bright);
-  }
-  50% {
-    border-color: rgba(233, 25, 22, 0.5);
-  }
 }
 
 /* ── Webcam PiP ───────────────────────────────────────────── */

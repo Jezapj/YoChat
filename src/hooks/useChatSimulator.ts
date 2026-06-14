@@ -211,7 +211,7 @@ export function useChatSimulator(
         pushMessage(createMessage('HOLY', true))
       }
 
-      if (Math.random() < 0.09) {
+      if (Math.random() < 0.04) {
         pushMessage(createMessage(pickRandom(SKULL_LINES)))
       }
 
