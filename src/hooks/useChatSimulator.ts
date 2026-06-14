@@ -261,5 +261,12 @@ export function useChatSimulator(
     lastObjectMessageRef.current = 0
   }, [])
 
-  return { messages, clearChat }
+  const pushChatLine = useCallback(
+    (text: string, isHighlight = false) => {
+      pushMessage(createMessage(text, isHighlight))
+    },
+    [pushMessage],
+  )
+
+  return { messages, clearChat, pushChatLine }
 }

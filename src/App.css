@@ -162,6 +162,12 @@
   border-color: #3a3a3e;
 }
 
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .btn--active {
   background: rgba(233, 25, 22, 0.15);
   color: var(--red-bright);

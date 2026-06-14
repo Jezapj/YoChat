@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import { ChatPanel } from './components/ChatPanel'
 import { ControlBar } from './components/ControlBar'
 import { VideoStage, type VideoSource } from './components/VideoStage'
+import { useAIChat } from './hooks/useAIChat'
 import { useChatSimulator } from './hooks/useChatSimulator'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 import { useVisionDetection } from './hooks/useVisionDetection'
@@ -31,6 +32,7 @@ export default function App() {
   const [webcamEnabled, setWebcamEnabled] = useState(false)
   const [genderChatEnabled, setGenderChatEnabled] = useState(false)
   const [visionDebug, setVisionDebug] = useState(false)
+  const [aiChatEnabled, setAiChatEnabled] = useState(false)
 
   const isLive = source !== 'none'
   const { getAnalysis } = useVideoAnalysis(mainVideoRef, isLive)
@@ -46,9 +48,19 @@ export default function App() {
     [getAnalysis, getVision],
   )
 
-  const { messages, clearChat } = useChatSimulator(isLive, getContext, {
-    genderEnabled: genderChatEnabled,
+  const { messages, clearChat, pushChatLine } = useChatSimulator(
+    isLive,
+    getContext,
+    { genderEnabled: genderChatEnabled },
+  )
+
+  const { aiAvailable, aiLoading } = useAIChat({
+    enabled: aiChatEnabled && isLive,
+    videoRef: mainVideoRef,
+    getContext,
+    pushChatLine,
   })
+
   const viewerCount = useViewerCount(isLive)
 
   return (
@@ -66,6 +78,10 @@ export default function App() {
         visionDebug={visionDebug}
         onVisionDebugToggle={() => setVisionDebug((v) => !v)}
         visionLoading={isLive && vision.isLoading}
+        aiChatEnabled={aiChatEnabled}
+        onAiChatToggle={() => setAiChatEnabled((v) => !v)}
+        aiAvailable={aiAvailable}
+        aiLoading={aiLoading}
       />
 
       <main className="app-main">

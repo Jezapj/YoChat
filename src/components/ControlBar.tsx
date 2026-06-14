@@ -8,6 +8,10 @@ interface ControlBarProps {
   visionDebug: boolean
   onVisionDebugToggle: () => void
   visionLoading: boolean
+  aiChatEnabled: boolean
+  onAiChatToggle: () => void
+  aiAvailable: boolean
+  aiLoading: boolean
 }
 
 export function ControlBar({
@@ -20,6 +24,10 @@ export function ControlBar({
   visionDebug,
   onVisionDebugToggle,
   visionLoading,
+  aiChatEnabled,
+  onAiChatToggle,
+  aiAvailable,
+  aiLoading,
 }: ControlBarProps) {
   return (
     <header className="control-bar">
@@ -36,6 +44,19 @@ export function ControlBar({
           title="Toggle webcam picture-in-picture"
         >
           Webcam {webcamEnabled ? 'On' : 'Off'}
+        </button>
+        <button
+          type="button"
+          className={`btn btn--sm${aiChatEnabled ? ' btn--active' : ' btn--ghost'}`}
+          onClick={onAiChatToggle}
+          disabled={!aiAvailable}
+          title={
+            aiAvailable
+              ? 'Occasional AI-generated highlight messages'
+              : 'Set OPENAI_API_KEY and run npm run dev:full'
+          }
+        >
+          AI Chat {aiChatEnabled ? 'On' : 'Off'}
         </button>
         <button
           type="button"
@@ -56,12 +77,15 @@ export function ControlBar({
         <button type="button" className="btn btn--sm btn--ghost" onClick={onClearChat}>
           Clear Chat
         </button>
-        {visionLoading && (
+        {aiLoading && (
+          <div className="status-indicator status-indicator--muted">AI thinking…</div>
+        )}
+        {visionLoading && !aiLoading && (
           <div className="status-indicator status-indicator--muted">
             Loading vision…
           </div>
         )}
-        {isLive && !visionLoading && (
+        {isLive && !visionLoading && !aiLoading && (
           <div className="status-indicator">
             <span className="status-indicator__dot" />
             Streaming
