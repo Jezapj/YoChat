@@ -1,4 +1,0 @@
-Add COCO-SSD animal and object detection for chat modifiers
-
-Detect pets and objects with debounced vision signals, modifier message
-pools, face-first chat priority, and colored debug overlay labels.
