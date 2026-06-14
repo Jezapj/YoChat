@@ -1,4 +1,0 @@
-Add AI chat highlights via Express API and OpenAI
-
-Hybrid chat now supports optional GPT-4o-mini highlight messages through a
-server-side proxy, with dev:full script, health check, and AI Chat toggle.
