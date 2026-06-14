@@ -107,6 +107,12 @@
   border: 1px solid rgba(233, 25, 22, 0.25);
 }
 
+.status-indicator--muted {
+  color: var(--white-dim);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--black-border);
+}
+
 .status-indicator__dot {
   width: 6px;
   height: 6px;
@@ -257,6 +263,51 @@
   color: var(--red-bright);
   font-size: 0.8125rem;
   background: rgba(233, 25, 22, 0.08);
+}
+
+/* ── Vision Debug Overlay ───────────────────────────────────── */
+
+.vision-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.vision-overlay__box {
+  position: absolute;
+  border: 2px solid var(--red-bright);
+  border-radius: 4px;
+  box-shadow:
+    0 0 12px rgba(233, 25, 22, 0.35),
+    inset 0 0 8px rgba(233, 25, 22, 0.1);
+  animation: visionPulse 2s ease-in-out infinite;
+}
+
+.vision-overlay__status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(233, 25, 22, 0.4);
+  padding: 4px 10px;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(233, 25, 22, 0.2);
+}
+
+@keyframes visionPulse {
+  0%,
+  100% {
+    border-color: var(--red-bright);
+  }
+  50% {
+    border-color: rgba(233, 25, 22, 0.5);
+  }
 }
 
 /* ── Webcam PiP ───────────────────────────────────────────── */
@@ -460,15 +511,10 @@
   color: var(--white);
 }
 
-.emote {
-  display: inline;
-  color: var(--red-bright);
-  font-weight: 700;
-  background: rgba(233, 25, 22, 0.1);
-  padding: 0 3px;
-  border-radius: 3px;
-  margin: 0 1px;
-  text-shadow: 0 0 8px rgba(233, 25, 22, 0.3);
+.chat-emoji {
+  font-size: 1.125em;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 /* ── Chat Input (decorative) ──────────────────────────────── */

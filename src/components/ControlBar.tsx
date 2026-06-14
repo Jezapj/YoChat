@@ -3,6 +3,11 @@ interface ControlBarProps {
   onWebcamToggle: () => void
   onClearChat: () => void
   isLive: boolean
+  genderChatEnabled: boolean
+  onGenderChatToggle: () => void
+  visionDebug: boolean
+  onVisionDebugToggle: () => void
+  visionLoading: boolean
 }
 
 export function ControlBar({
@@ -10,6 +15,11 @@ export function ControlBar({
   onWebcamToggle,
   onClearChat,
   isLive,
+  genderChatEnabled,
+  onGenderChatToggle,
+  visionDebug,
+  onVisionDebugToggle,
+  visionLoading,
 }: ControlBarProps) {
   return (
     <header className="control-bar">
@@ -23,16 +33,35 @@ export function ControlBar({
           type="button"
           className={`btn btn--sm${webcamEnabled ? ' btn--active' : ' btn--ghost'}`}
           onClick={onWebcamToggle}
+          title="Toggle webcam picture-in-picture"
         >
-          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-            <path d="M12 12c1.65 0 3-1.35 3-3s-1.35-3-3-3-3 1.35-3 3 1.35 3 3 3zm0-10c2.76 0 5 2.24 5 5 0 4.42-5 9-5 9s-5-4.58-5-9c0-2.76 2.24-5 5-5z" />
-          </svg>
           Webcam {webcamEnabled ? 'On' : 'Off'}
+        </button>
+        <button
+          type="button"
+          className={`btn btn--sm${genderChatEnabled ? ' btn--active' : ' btn--ghost'}`}
+          onClick={onGenderChatToggle}
+          title="Use gender-specific face roasts when confidence is high (falls back to neutral)"
+        >
+          Edgy Chat
+        </button>
+        <button
+          type="button"
+          className={`btn btn--sm${visionDebug ? ' btn--active' : ' btn--ghost'}`}
+          onClick={onVisionDebugToggle}
+          title="Show face detection overlay"
+        >
+          Vision Debug
         </button>
         <button type="button" className="btn btn--sm btn--ghost" onClick={onClearChat}>
           Clear Chat
         </button>
-        {isLive && (
+        {visionLoading && (
+          <div className="status-indicator status-indicator--muted">
+            Loading vision…
+          </div>
+        )}
+        {isLive && !visionLoading && (
           <div className="status-indicator">
             <span className="status-indicator__dot" />
             Streaming

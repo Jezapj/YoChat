@@ -1,9 +1,11 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import { ChatPanel } from './components/ChatPanel'
 import { ControlBar } from './components/ControlBar'
 import { VideoStage, type VideoSource } from './components/VideoStage'
 import { useChatSimulator } from './hooks/useChatSimulator'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
+import { useVisionDetection } from './hooks/useVisionDetection'
+import type { ChatContext } from './types/chatContext'
 import './App.css'
 
 function useViewerCount(active: boolean) {
@@ -27,10 +29,26 @@ export default function App() {
   const webcamVideoRef = useRef<HTMLVideoElement>(null)
   const [source, setSource] = useState<VideoSource>('none')
   const [webcamEnabled, setWebcamEnabled] = useState(false)
+  const [genderChatEnabled, setGenderChatEnabled] = useState(false)
+  const [visionDebug, setVisionDebug] = useState(false)
 
   const isLive = source !== 'none'
   const { getAnalysis } = useVideoAnalysis(mainVideoRef, isLive)
-  const { messages, clearChat } = useChatSimulator(isLive, getAnalysis)
+  const { getVision, vision } = useVisionDetection(mainVideoRef, isLive, {
+    genderEnabled: genderChatEnabled,
+  })
+
+  const getContext = useCallback(
+    (): ChatContext => ({
+      frame: getAnalysis(),
+      vision: getVision(),
+    }),
+    [getAnalysis, getVision],
+  )
+
+  const { messages, clearChat } = useChatSimulator(isLive, getContext, {
+    genderEnabled: genderChatEnabled,
+  })
   const viewerCount = useViewerCount(isLive)
 
   return (
@@ -43,6 +61,11 @@ export default function App() {
         onWebcamToggle={() => setWebcamEnabled((v) => !v)}
         onClearChat={clearChat}
         isLive={isLive}
+        genderChatEnabled={genderChatEnabled}
+        onGenderChatToggle={() => setGenderChatEnabled((v) => !v)}
+        visionDebug={visionDebug}
+        onVisionDebugToggle={() => setVisionDebug((v) => !v)}
+        visionLoading={isLive && vision.isLoading}
       />
 
       <main className="app-main">
@@ -52,6 +75,8 @@ export default function App() {
           source={source}
           webcamEnabled={webcamEnabled}
           onSourceChange={setSource}
+          vision={vision}
+          visionDebug={visionDebug}
         />
         <ChatPanel messages={messages} viewerCount={viewerCount} isLive={isLive} />
       </main>

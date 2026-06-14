@@ -14,7 +14,7 @@ function classifyMood(
   redDominance: number,
 ): SceneMood {
   if (motion > 0.12) return 'action'
-  if (brightness < 0.25) return 'dark'
+  if (brightness < 0.14) return 'dark'
   if (brightness > 0.78) return 'bright'
   if (redDominance > 0.38) return 'hype'
   if (motion > 0.05) return 'hype'

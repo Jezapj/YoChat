@@ -7,9 +7,29 @@ import {
   pickRandom,
   pickUser,
 } from '../data/chatData'
-import type { FrameAnalysis } from './useVideoAnalysis'
+import {
+  type FaceModifier,
+  pickFaceModifierMessage,
+} from '../data/modifierMessages'
+import type { ChatContext } from '../types/chatContext'
 
 let messageCounter = 0
+
+const FACE_COOLDOWN_MS = 12_000
+const FACE_MODIFIER_CHANCE = 0.62
+const GENDER_CONFIDENCE_MIN = 0.62
+
+const SKULL_LINES = [
+  '💀',
+  '💀💀',
+  '💀💀💀',
+  'nah 💀',
+  'bro 💀',
+  'IM DEAD 💀',
+  'chat 💀',
+  'aint no way 💀',
+  '💀💀💀💀',
+]
 
 function createMessage(text: string, isHighlight = false): ChatMessage {
   return {
@@ -40,13 +60,37 @@ function generateForMood(mood: SceneMood): string {
   return pickRandom(MESSAGE_POOLS[mood])
 }
 
+function resolveFaceModifier(
+  genderEnabled: boolean,
+  gender: ChatContext['vision']['gender'],
+  genderConfidence: number,
+): FaceModifier {
+  if (
+    genderEnabled &&
+    gender !== 'unknown' &&
+    genderConfidence >= GENDER_CONFIDENCE_MIN
+  ) {
+    return gender === 'male' ? 'face_male' : 'face_female'
+  }
+  return 'face_neutral'
+}
+
+interface ChatSimulatorOptions {
+  genderEnabled: boolean
+}
+
 export function useChatSimulator(
   active: boolean,
-  getAnalysis: () => FrameAnalysis,
+  getContext: () => ChatContext,
+  { genderEnabled }: ChatSimulatorOptions,
 ) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const moodHistoryRef = useRef<SceneMood[]>([])
   const burstRef = useRef(0)
+  const lastFaceMessageRef = useRef(0)
+  const genderEnabledRef = useRef(genderEnabled)
+
+  genderEnabledRef.current = genderEnabled
 
   const pushMessage = useCallback((msg: ChatMessage) => {
     setMessages((prev) => {
@@ -54,6 +98,32 @@ export function useChatSimulator(
       return next.length > 120 ? next.slice(-120) : next
     })
   }, [])
+
+  const tryFaceModifier = useCallback((): string | null => {
+    const { vision } = getContext()
+    if (!vision.hasFace) return null
+
+    const now = Date.now()
+    if (now - lastFaceMessageRef.current < FACE_COOLDOWN_MS) return null
+    if (Math.random() > FACE_MODIFIER_CHANCE) return null
+
+    lastFaceMessageRef.current = now
+    const modifier = resolveFaceModifier(
+      genderEnabledRef.current,
+      vision.gender,
+      vision.genderConfidence,
+    )
+    return pickFaceModifierMessage(modifier)
+  }, [getContext])
+
+  const generateMessage = useCallback(
+    (mood: SceneMood): string => {
+      const faceLine = tryFaceModifier()
+      if (faceLine) return faceLine
+      return generateForMood(mood)
+    },
+    [tryFaceModifier],
+  )
 
   useEffect(() => {
     if (!active) return
@@ -68,7 +138,9 @@ export function useChatSimulator(
     })
 
     const tick = () => {
-      const { mood, motion } = getAnalysis()
+      const { frame } = getContext()
+      const { mood, motion } = frame
+
       moodHistoryRef.current.push(mood)
       if (moodHistoryRef.current.length > 8) moodHistoryRef.current.shift()
 
@@ -91,23 +163,38 @@ export function useChatSimulator(
         const count = 1 + Math.floor(Math.random() * 2)
         for (let i = 0; i < count; i++) {
           setTimeout(() => {
-            pushMessage(createMessage(generateForMood(dominant)))
+            pushMessage(createMessage(generateMessage(dominant)))
           }, i * (80 + Math.random() * 120))
         }
       } else if (Math.random() < 0.12) {
-        pushMessage(createMessage(generateForMood(dominant)))
+        pushMessage(createMessage(generateMessage(dominant)))
       }
 
       if (motion > 0.15 && Math.random() < 0.08) {
         pushMessage(createMessage('HOLY', true))
       }
+
+      if (Math.random() < 0.09) {
+        pushMessage(createMessage(pickRandom(SKULL_LINES)))
+      }
+
+      const { vision } = getContext()
+      if (vision.hasFace && Math.random() < 0.04) {
+        const faceLine = tryFaceModifier()
+        if (faceLine) {
+          setTimeout(() => pushMessage(createMessage(faceLine)), 400 + Math.random() * 800)
+        }
+      }
     }
 
     const id = setInterval(tick, 600 + Math.random() * 400)
     return () => clearInterval(id)
-  }, [active, getAnalysis, pushMessage])
+  }, [active, getContext, pushMessage, generateMessage, tryFaceModifier])
 
-  const clearChat = useCallback(() => setMessages([]), [])
+  const clearChat = useCallback(() => {
+    setMessages([])
+    lastFaceMessageRef.current = 0
+  }, [])
 
   return { messages, clearChat }
 }

@@ -1,21 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { type ChatMessage, EMOTES } from '../data/chatData'
+import type { ChatMessage } from '../data/chatData'
 import { Badge } from './Badge'
 
-const EMOTE_SET = new Set<string>(EMOTES)
+const EMOJI_REGEX = /(\p{Extended_Pictographic}+)/gu
 
 function renderMessageText(text: string) {
-  const parts = text.split(/(\s+)/)
+  const parts = text.split(EMOJI_REGEX)
   return parts.map((part, i) => {
-    const trimmed = part.trim()
-    if (trimmed && EMOTE_SET.has(trimmed)) {
+    if (part && /\p{Extended_Pictographic}/u.test(part)) {
       return (
-        <span key={i} className="emote" title={trimmed}>
-          {trimmed}
+        <span key={i} className="chat-emoji" aria-hidden>
+          {part}
         </span>
       )
     }
-    return <span key={i}>{part}</span>
+    return part ? <span key={i}>{part}</span> : null
   })
 }
 
@@ -97,7 +96,7 @@ export function ChatPanel({ messages, viewerCount, isLive }: ChatPanelProps) {
       <footer className="chat-input-area">
         <div className="chat-input-fake">
           <span>Send a message</span>
-          <span className="chat-input-fake__emote">😀</span>
+          <span className="chat-input-fake__emote">💀</span>
         </div>
       </footer>
     </aside>

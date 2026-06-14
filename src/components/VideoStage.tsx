@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { VisionOverlay } from './VisionOverlay'
+import type { VisionContext } from '../types/vision'
 
 export type VideoSource = 'none' | 'screen' | 'file'
 
@@ -8,6 +10,8 @@ interface VideoStageProps {
   source: VideoSource
   webcamEnabled: boolean
   onSourceChange: (source: VideoSource) => void
+  vision: VisionContext
+  visionDebug: boolean
 }
 
 export function VideoStage({
@@ -16,6 +20,8 @@ export function VideoStage({
   source,
   webcamEnabled,
   onSourceChange,
+  vision,
+  visionDebug,
 }: VideoStageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const screenStreamRef = useRef<MediaStream | null>(null)
@@ -162,6 +168,14 @@ export function VideoStage({
             <div className="webcam-pip__border" />
           </div>
         )}
+
+        <VisionOverlay
+          faces={vision.faces}
+          enabled={visionDebug && hasVideo}
+          hasFace={vision.hasFace}
+          modelReady={vision.modelReady}
+          isLoading={vision.isLoading}
+        />
       </div>
 
       {hasVideo && (

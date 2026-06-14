@@ -1,0 +1,5 @@
+Add face detection, emoji chat, and vision tuning for v2
+
+BlazeFace pipeline with modifier message pools, optional gender chat,
+Unicode emoji reactions, vision debug overlay, and improved detection
+and dark-scene thresholds.
