@@ -1,5 +1,4 @@
-Add face detection, emoji chat, and vision tuning for v2
+Add COCO-SSD animal and object detection for chat modifiers
 
-BlazeFace pipeline with modifier message pools, optional gender chat,
-Unicode emoji reactions, vision debug overlay, and improved detection
-and dark-scene thresholds.
+Detect pets and objects with debounced vision signals, modifier message
+pools, face-first chat priority, and colored debug overlay labels.

@@ -274,6 +274,39 @@
   z-index: 5;
 }
 
+.vision-overlay__box--face {
+  border-color: var(--red-bright);
+}
+
+.vision-overlay__box--animal {
+  border-color: #f5c542;
+  box-shadow:
+    0 0 12px rgba(245, 197, 66, 0.35),
+    inset 0 0 8px rgba(245, 197, 66, 0.1);
+}
+
+.vision-overlay__box--object {
+  border-color: #5bc0ff;
+  box-shadow:
+    0 0 12px rgba(91, 192, 255, 0.3),
+    inset 0 0 8px rgba(91, 192, 255, 0.08);
+}
+
+.vision-overlay__label {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.75);
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
 .vision-overlay__box {
   position: absolute;
   border: 2px solid var(--red-bright);

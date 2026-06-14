@@ -171,8 +171,11 @@ export function VideoStage({
 
         <VisionOverlay
           faces={vision.faces}
+          entities={vision.entities}
           enabled={visionDebug && hasVideo}
           hasFace={vision.hasFace}
+          hasAnimal={vision.hasAnimal}
+          hasObject={vision.hasObject}
           modelReady={vision.modelReady}
           isLoading={vision.isLoading}
         />

@@ -1,7 +1,10 @@
 import { EMOJIS, pickRandom } from './chatData'
+import type { AnimalModifier, ObjectModifier } from './cocoLabels'
+import { labelToAnimalModifier, labelToObjectModifier } from './cocoLabels'
 
 export type FaceModifier = 'face_neutral' | 'face_male' | 'face_female'
 
+export type { AnimalModifier, ObjectModifier }
 export const FACE_MODIFIER_POOLS: Record<FaceModifier, string[]> = {
   face_neutral: [
     'bro is on cam',
@@ -58,14 +61,126 @@ export const FACE_MODIFIER_POOLS: Record<FaceModifier, string[]> = {
   ],
 }
 
+export const ANIMAL_MODIFIER_POOLS: Record<AnimalModifier, string[]> = {
+  animal_dog: [
+    'IS THAT A DOG',
+    'good boy spotted',
+    'dog on stream Pog',
+    'who invited the dog',
+    'chat its a dog {emote}',
+    'DOG DETECTED',
+    'woof woof',
+    'bro brought his dog',
+    'the dog is watching too',
+    'dog stream now',
+    '{emote} dog era',
+  ],
+  animal_cat: [
+    'CAT',
+    'is that a cat',
+    'cat on cam',
+    'meow',
+    'chat we got a cat',
+    'cat distribution system',
+    'kitty spotted {emote}',
+    'the cat knows',
+    'purr',
+    'cat stole the stream',
+  ],
+  animal_bird: [
+    'BIRD',
+    'is that a bird',
+    'bird on screen',
+    'chat look a bird',
+    'birb detected {emote}',
+    'fly little guy',
+    'nature stream',
+    'bird era',
+  ],
+  animal_horse: [
+    'HORSE??',
+    'is that a horse',
+    'horse on stream',
+    'chat what is that horse doing here',
+    'neigh {emote}',
+    'absolute unit',
+  ],
+  animal_bear: [
+    'BEAR',
+    'bro is that a bear',
+    'RUN',
+    'bear on cam {emote}',
+    'chat thats a whole bear',
+    'nah im out',
+  ],
+  animal_generic: [
+    'wait is that an animal',
+    'ANIMAL SPOTTED',
+    'chat theres something alive on screen',
+    'nature documentary arc',
+    'who let that in here',
+    'animal stream {emote}',
+    'zoo stream',
+    'creature detected',
+  ],
+}
+
+export const OBJECT_MODIFIER_POOLS: Record<ObjectModifier, string[]> = {
+  object_phone: [
+    'phone check',
+    'bro on his phone',
+    'put the phone down',
+    'chat hes texting',
+    'phone stream {emote}',
+    'not the phone',
+  ],
+  object_laptop: [
+    'laptop stream',
+    'bro on the laptop',
+    'coding arc',
+    'laptop spotted',
+    'tech stream {emote}',
+    'keyboard warrior',
+  ],
+  object_bottle: [
+    'hydration check',
+    'drink water chat',
+    'bottle spotted',
+    'stay hydrated {emote}',
+    'thirsty stream',
+  ],
+  object_food: [
+    'FOOD',
+    'bro is eating on stream',
+    'food reveal',
+    'chat im hungry now',
+    'mukbang arc {emote}',
+    'snack break',
+  ],
+  object_generic: [
+    'what is that thing',
+    'object detected {emote}',
+    'chat whats on screen',
+    'item spotted',
+    'random object lore',
+  ],
+}
+
 export function fillTemplate(text: string): string {
   return text.replace(/\{emote\}/g, () => pickRandom(EMOJIS))
 }
 
-export function pickFaceModifierMessage(
-  modifier: FaceModifier,
-): string {
+export function pickFaceModifierMessage(modifier: FaceModifier): string {
   const pool = FACE_MODIFIER_POOLS[modifier]
-  const template = pickRandom(pool)
-  return fillTemplate(template)
+  return fillTemplate(pickRandom(pool))
+}
+
+export function pickAnimalModifierMessage(label: string): string {
+  const modifier = labelToAnimalModifier(label)
+  return fillTemplate(pickRandom(ANIMAL_MODIFIER_POOLS[modifier]))
+}
+
+export function pickObjectModifierMessage(label: string): string {
+  const modifier = labelToObjectModifier(label)
+  return fillTemplate(pickRandom(OBJECT_MODIFIER_POOLS[modifier]))
 }

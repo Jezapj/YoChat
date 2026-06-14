@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  COCO_ANIMAL_LABELS,
+  COCO_OBJECT_LABELS,
+  toEntityBox,
+} from '../data/cocoLabels'
 import type {
+  EntityBox,
   FaceBox,
   GenderEstimate,
   VisionContext,
@@ -9,11 +15,16 @@ import { EMPTY_VISION } from '../types/vision'
 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model'
 const GENDER_CONFIDENCE = 0.62
 const FACE_HISTORY = 3
-const FACE_DEBOUNCE_MIN = 1
 const FACE_MIN_SCORE = 0.35
+const ENTITY_HISTORY = 3
+const ENTITY_DEBOUNCE_MIN = 1
+const COCO_MIN_SCORE = 0.42
 
 type BlazeModel = Awaited<
   ReturnType<(typeof import('@tensorflow-models/blazeface'))['load']>
+>
+type CocoModel = Awaited<
+  ReturnType<(typeof import('@tensorflow-models/coco-ssd'))['load']>
 >
 type NormalizedFace = Awaited<
   ReturnType<BlazeModel['estimateFaces']>
@@ -42,11 +53,10 @@ function toFaceBox(
   }
 }
 
-function debouncedFace(history: boolean[]): boolean {
+function debouncedSignal(history: boolean[]): boolean {
   if (history.length === 0) return false
-  const recent = history.slice(-FACE_HISTORY)
-  const hits = recent.filter(Boolean).length
-  return hits >= FACE_DEBOUNCE_MIN
+  const recent = history.slice(-ENTITY_HISTORY)
+  return recent.filter(Boolean).length >= ENTITY_DEBOUNCE_MIN
 }
 
 function dominantGender(
@@ -73,7 +83,24 @@ function dominantGender(
   return { gender, confidence: avg }
 }
 
+function pickPrimaryLabel(
+  current: string[],
+  history: string[][],
+): string | null {
+  if (current.length > 0) {
+    return current[0]
+  }
+  const flat = history.flat()
+  if (flat.length === 0) return null
+  const counts = new Map<string, number>()
+  for (const label of flat) {
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+}
+
 let blazeModelPromise: Promise<BlazeModel> | null = null
+let cocoModelPromise: Promise<CocoModel> | null = null
 let genderModelPromise: Promise<typeof import('@vladmandic/face-api')> | null =
   null
 
@@ -93,6 +120,20 @@ async function loadBlazeModel(): Promise<BlazeModel> {
     })()
   }
   return blazeModelPromise
+}
+
+async function loadCocoModel(): Promise<CocoModel> {
+  if (!cocoModelPromise) {
+    cocoModelPromise = (async () => {
+      const [tf, cocoSsd] = await Promise.all([
+        import('@tensorflow/tfjs'),
+        import('@tensorflow-models/coco-ssd'),
+      ])
+      await tf.ready()
+      return cocoSsd.load({ base: 'lite_mobilenet_v2' })
+    })()
+  }
+  return cocoModelPromise
 }
 
 async function loadGenderModel(): Promise<typeof import('@vladmandic/face-api')> {
@@ -118,21 +159,27 @@ export function useVisionDetection(
 ) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const genderCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  const modelRef = useRef<BlazeModel | null>(null)
+  const blazeModelRef = useRef<BlazeModel | null>(null)
+  const cocoModelRef = useRef<CocoModel | null>(null)
   const contextRef = useRef<VisionContext>({ ...EMPTY_VISION })
   const [vision, setVision] = useState<VisionContext>({ ...EMPTY_VISION })
   const [modelReady, setModelReady] = useState(false)
   const faceHistoryRef = useRef<boolean[]>([])
+  const animalHistoryRef = useRef<boolean[]>([])
+  const objectHistoryRef = useRef<boolean[]>([])
+  const animalLabelHistoryRef = useRef<string[][]>([])
+  const objectLabelHistoryRef = useRef<string[][]>([])
   const genderHistoryRef = useRef<
     { gender: GenderEstimate; confidence: number }[]
   >([])
+  const scanCountRef = useRef(0)
   const genderEnabledRef = useRef(genderEnabled)
 
   genderEnabledRef.current = genderEnabled
 
   const analyze = useCallback(async () => {
     const video = videoRef.current
-    if (!video || video.readyState < 2 || !modelRef.current) {
+    if (!video || video.readyState < 2 || !blazeModelRef.current) {
       return contextRef.current
     }
 
@@ -151,7 +198,7 @@ export function useVisionDetection(
 
     ctx.drawImage(video, 0, 0, w, h)
 
-    const predictions = await modelRef.current.estimateFaces(video, false)
+    const predictions = await blazeModelRef.current.estimateFaces(video, false)
     const faces: FaceBox[] = predictions
       .filter((p) => {
         const prob = p.probability
@@ -164,14 +211,78 @@ export function useVisionDetection(
         return score >= FACE_MIN_SCORE
       })
       .map((p) => toFaceBox(p, w, h))
-    const faceCount = faces.length
 
-    const detectedNow = faceCount > 0
-    faceHistoryRef.current.push(detectedNow)
+    const detectedFace = faces.length > 0
+    faceHistoryRef.current.push(detectedFace)
     if (faceHistoryRef.current.length > FACE_HISTORY) {
       faceHistoryRef.current.shift()
     }
-    const hasFace = detectedNow || debouncedFace(faceHistoryRef.current)
+    const hasFace = detectedFace || debouncedSignal(faceHistoryRef.current)
+
+    let entities: EntityBox[] = []
+    let animals: string[] = []
+    let objects: string[] = []
+
+    scanCountRef.current += 1
+    if (cocoModelRef.current && scanCountRef.current % 2 === 0) {
+      const detections = await cocoModelRef.current.detect(canvas)
+      for (const d of detections) {
+        if (d.score < COCO_MIN_SCORE) continue
+        if (COCO_ANIMAL_LABELS.has(d.class)) {
+          animals.push(d.class)
+          entities.push(
+            toEntityBox(d.class, 'animal', d.bbox, d.score, w, h),
+          )
+        } else if (COCO_OBJECT_LABELS.has(d.class)) {
+          objects.push(d.class)
+          entities.push(
+            toEntityBox(d.class, 'object', d.bbox, d.score, w, h),
+          )
+        }
+      }
+      animals = [...new Set(animals)]
+      objects = [...new Set(objects)]
+    } else {
+      animals = contextRef.current.animals
+      objects = contextRef.current.objects
+      entities = contextRef.current.entities
+    }
+
+    const detectedAnimal = animals.length > 0
+    animalHistoryRef.current.push(detectedAnimal)
+    if (animalHistoryRef.current.length > ENTITY_HISTORY) {
+      animalHistoryRef.current.shift()
+    }
+    const hasAnimal =
+      detectedAnimal || debouncedSignal(animalHistoryRef.current)
+
+    if (detectedAnimal) {
+      animalLabelHistoryRef.current.push(animals)
+      if (animalLabelHistoryRef.current.length > ENTITY_HISTORY) {
+        animalLabelHistoryRef.current.shift()
+      }
+    }
+    const primaryAnimal = hasAnimal
+      ? pickPrimaryLabel(animals, animalLabelHistoryRef.current)
+      : null
+
+    const detectedObject = objects.length > 0
+    objectHistoryRef.current.push(detectedObject)
+    if (objectHistoryRef.current.length > ENTITY_HISTORY) {
+      objectHistoryRef.current.shift()
+    }
+    const hasObject =
+      detectedObject || debouncedSignal(objectHistoryRef.current)
+
+    if (detectedObject) {
+      objectLabelHistoryRef.current.push(objects)
+      if (objectLabelHistoryRef.current.length > ENTITY_HISTORY) {
+        objectLabelHistoryRef.current.shift()
+      }
+    }
+    const primaryObject = hasObject
+      ? pickPrimaryLabel(objects, objectLabelHistoryRef.current)
+      : null
 
     let gender: GenderEstimate = 'unknown'
     let genderConfidence = 0
@@ -222,11 +333,18 @@ export function useVisionDetection(
     }
 
     contextRef.current = {
-      faceCount,
+      faceCount: faces.length,
       hasFace,
       faces,
       gender,
       genderConfidence,
+      animals,
+      hasAnimal,
+      primaryAnimal,
+      objects,
+      hasObject,
+      primaryObject,
+      entities,
       isLoading: false,
       modelReady: true,
     }
@@ -241,7 +359,12 @@ export function useVisionDetection(
       setVision({ ...EMPTY_VISION })
       setModelReady(false)
       faceHistoryRef.current = []
+      animalHistoryRef.current = []
+      objectHistoryRef.current = []
+      animalLabelHistoryRef.current = []
+      objectLabelHistoryRef.current = []
       genderHistoryRef.current = []
+      scanCountRef.current = 0
       return
     }
 
@@ -252,9 +375,13 @@ export function useVisionDetection(
       contextRef.current = loading
       setVision(loading)
       try {
-        const model = await loadBlazeModel()
+        const [blaze, coco] = await Promise.all([
+          loadBlazeModel(),
+          loadCocoModel(),
+        ])
         if (cancelled) return
-        modelRef.current = model
+        blazeModelRef.current = blaze
+        cocoModelRef.current = coco
         contextRef.current = {
           ...EMPTY_VISION,
           isLoading: false,
@@ -274,12 +401,18 @@ export function useVisionDetection(
 
     return () => {
       cancelled = true
-      modelRef.current = null
+      blazeModelRef.current = null
+      cocoModelRef.current = null
       contextRef.current = { ...EMPTY_VISION }
       setVision({ ...EMPTY_VISION })
       setModelReady(false)
       faceHistoryRef.current = []
+      animalHistoryRef.current = []
+      objectHistoryRef.current = []
+      animalLabelHistoryRef.current = []
+      objectLabelHistoryRef.current = []
       genderHistoryRef.current = []
+      scanCountRef.current = 0
     }
   }, [active])
 

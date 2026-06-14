@@ -9,14 +9,20 @@ import {
 } from '../data/chatData'
 import {
   type FaceModifier,
+  pickAnimalModifierMessage,
   pickFaceModifierMessage,
+  pickObjectModifierMessage,
 } from '../data/modifierMessages'
 import type { ChatContext } from '../types/chatContext'
 
 let messageCounter = 0
 
 const FACE_COOLDOWN_MS = 12_000
+const ANIMAL_COOLDOWN_MS = 10_000
+const OBJECT_COOLDOWN_MS = 14_000
 const FACE_MODIFIER_CHANCE = 0.62
+const ANIMAL_MODIFIER_CHANCE = 0.58
+const OBJECT_MODIFIER_CHANCE = 0.45
 const GENDER_CONFIDENCE_MIN = 0.62
 
 const SKULL_LINES = [
@@ -88,6 +94,8 @@ export function useChatSimulator(
   const moodHistoryRef = useRef<SceneMood[]>([])
   const burstRef = useRef(0)
   const lastFaceMessageRef = useRef(0)
+  const lastAnimalMessageRef = useRef(0)
+  const lastObjectMessageRef = useRef(0)
   const genderEnabledRef = useRef(genderEnabled)
 
   genderEnabledRef.current = genderEnabled
@@ -116,13 +124,42 @@ export function useChatSimulator(
     return pickFaceModifierMessage(modifier)
   }, [getContext])
 
+  const tryAnimalModifier = useCallback((): string | null => {
+    const { vision } = getContext()
+    if (!vision.hasAnimal || !vision.primaryAnimal) return null
+    if (vision.hasFace) return null
+
+    const now = Date.now()
+    if (now - lastAnimalMessageRef.current < ANIMAL_COOLDOWN_MS) return null
+    if (Math.random() > ANIMAL_MODIFIER_CHANCE) return null
+
+    lastAnimalMessageRef.current = now
+    return pickAnimalModifierMessage(vision.primaryAnimal)
+  }, [getContext])
+
+  const tryObjectModifier = useCallback((): string | null => {
+    const { vision } = getContext()
+    if (!vision.hasObject || !vision.primaryObject) return null
+    if (vision.hasFace || vision.hasAnimal) return null
+
+    const now = Date.now()
+    if (now - lastObjectMessageRef.current < OBJECT_COOLDOWN_MS) return null
+    if (Math.random() > OBJECT_MODIFIER_CHANCE) return null
+
+    lastObjectMessageRef.current = now
+    return pickObjectModifierMessage(vision.primaryObject)
+  }, [getContext])
+
   const generateMessage = useCallback(
     (mood: SceneMood): string => {
-      const faceLine = tryFaceModifier()
-      if (faceLine) return faceLine
-      return generateForMood(mood)
+      return (
+        tryFaceModifier() ??
+        tryAnimalModifier() ??
+        tryObjectModifier() ??
+        generateForMood(mood)
+      )
     },
-    [tryFaceModifier],
+    [tryFaceModifier, tryAnimalModifier, tryObjectModifier],
   )
 
   useEffect(() => {
@@ -138,7 +175,7 @@ export function useChatSimulator(
     })
 
     const tick = () => {
-      const { frame } = getContext()
+      const { frame, vision } = getContext()
       const { mood, motion } = frame
 
       moodHistoryRef.current.push(mood)
@@ -178,22 +215,50 @@ export function useChatSimulator(
         pushMessage(createMessage(pickRandom(SKULL_LINES)))
       }
 
-      const { vision } = getContext()
       if (vision.hasFace && Math.random() < 0.04) {
         const faceLine = tryFaceModifier()
         if (faceLine) {
-          setTimeout(() => pushMessage(createMessage(faceLine)), 400 + Math.random() * 800)
+          setTimeout(
+            () => pushMessage(createMessage(faceLine)),
+            400 + Math.random() * 800,
+          )
+        }
+      } else if (vision.hasAnimal && Math.random() < 0.05) {
+        const animalLine = tryAnimalModifier()
+        if (animalLine) {
+          setTimeout(
+            () => pushMessage(createMessage(animalLine)),
+            500 + Math.random() * 900,
+          )
+        }
+      } else if (vision.hasObject && Math.random() < 0.03) {
+        const objectLine = tryObjectModifier()
+        if (objectLine) {
+          setTimeout(
+            () => pushMessage(createMessage(objectLine)),
+            600 + Math.random() * 1000,
+          )
         }
       }
     }
 
     const id = setInterval(tick, 600 + Math.random() * 400)
     return () => clearInterval(id)
-  }, [active, getContext, pushMessage, generateMessage, tryFaceModifier])
+  }, [
+    active,
+    getContext,
+    pushMessage,
+    generateMessage,
+    tryFaceModifier,
+    tryAnimalModifier,
+    tryObjectModifier,
+  ])
 
   const clearChat = useCallback(() => {
     setMessages([])
     lastFaceMessageRef.current = 0
+    lastAnimalMessageRef.current = 0
+    lastObjectMessageRef.current = 0
   }, [])
 
   return { messages, clearChat }
