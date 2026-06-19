@@ -33,7 +33,15 @@ Open **http://localhost:5173**
 3. Run `npm run dev:full`
 4. Toggle **AI Chat** in the toolbar
 
-AI messages appear as highlighted chat lines every ~18–28s. The model receives text context from mood + vision detections (face, animal, object) — no screenshots sent.
+AI messages appear as highlighted chat lines every ~18–28s. The model receives text context from mood, vision detections (face, animal, object), and **audio** (volume, sound hints, and transcribed speech).
+
+### Audio context
+
+- **Screen share** — enable "Share tab/system audio" when prompted
+- **Uploaded videos** — uses the video's audio track automatically
+- **Sound analysis** — detects loud moments, bass-heavy audio, dialogue-like activity
+- **Speech transcription** — Groq Whisper (`GROQ_API_KEY`) records ~4.5s clips every 12s
+- **Fallback** — browser speech recognition (mic) when Groq transcription isn't available
 
 ### Other AI providers
 

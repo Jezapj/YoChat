@@ -10,13 +10,14 @@ import {
   getActiveProvider,
   getProviderStatus,
 } from './aiProviders.ts'
+import { isTranscriptionAvailable, transcribeWithGroq } from './transcription.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT) || 3001
 
 const app = express()
 app.use(cors())
-app.use(express.json({ limit: '512kb' }))
+app.use(express.json({ limit: '2mb' }))
 
 app.get('/api/health', async (_req, res) => {
   const status = await getProviderStatus()
@@ -25,7 +26,33 @@ app.get('/api/health', async (_req, res) => {
     ai: status.ready,
     provider: status.provider,
     configured: status.configured,
+    transcription: isTranscriptionAvailable(),
   })
+})
+
+app.post('/api/transcribe', async (req, res) => {
+  if (!isTranscriptionAvailable()) {
+    res.status(503).json({ error: 'Transcription requires GROQ_API_KEY' })
+    return
+  }
+
+  const { base64, mimeType } = req.body as {
+    base64?: string
+    mimeType?: string
+  }
+
+  if (!base64 || !mimeType) {
+    res.status(400).json({ error: 'Missing audio payload' })
+    return
+  }
+
+  try {
+    const text = await transcribeWithGroq(base64, mimeType)
+    res.json({ text })
+  } catch (err) {
+    console.error('Transcription error:', err)
+    res.status(502).json({ error: 'Transcription failed' })
+  }
 })
 
 app.post('/api/chat', async (req, res) => {

@@ -6,6 +6,9 @@ export interface ChatGenerationContext {
   hasFace: boolean
   primaryAnimal: string | null
   primaryObject: string | null
+  audioLevel?: string
+  soundHint?: string | null
+  recentSpeech?: string | null
 }
 
 export interface ProviderStatus {
@@ -71,6 +74,11 @@ function buildUserPrompt(context: ChatGenerationContext): string {
     context.hasFace ? 'a face is visible on screen' : 'no face detected',
     context.primaryAnimal ? `animal visible: ${context.primaryAnimal}` : null,
     context.primaryObject ? `object visible: ${context.primaryObject}` : null,
+    context.audioLevel ? `audio level: ${context.audioLevel}` : null,
+    context.soundHint ? `sound event: ${context.soundHint}` : null,
+    context.recentSpeech
+      ? `recent speech or dialogue heard: "${context.recentSpeech}"`
+      : null,
   ]
     .filter(Boolean)
     .join('\n')

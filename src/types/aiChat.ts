@@ -4,6 +4,9 @@ export interface AIChatPayload {
   hasFace: boolean
   primaryAnimal: string | null
   primaryObject: string | null
+  audioLevel?: string
+  soundHint?: string | null
+  recentSpeech?: string | null
 }
 
 export interface AIChatResponse {
@@ -17,4 +20,5 @@ export interface AIHealthResponse {
   ai: boolean
   provider?: AIProvider
   configured?: boolean
+  transcription?: boolean
 }

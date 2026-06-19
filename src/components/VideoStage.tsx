@@ -53,7 +53,7 @@ export function VideoStage({
       stopStream(screenStreamRef.current)
       const stream = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 30 },
-        audio: false,
+        audio: true,
       })
       screenStreamRef.current = stream
       attachMainStream(stream)

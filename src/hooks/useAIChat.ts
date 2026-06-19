@@ -12,13 +12,16 @@ function motionLevel(motion: number): string {
 }
 
 function buildPayload(context: ChatContext): AIChatPayload {
-  const { frame, vision } = context
+  const { frame, vision, audio } = context
   return {
     mood: frame.mood,
     motion: motionLevel(frame.motion),
     hasFace: vision.hasFace,
     primaryAnimal: vision.primaryAnimal,
     primaryObject: vision.primaryObject,
+    audioLevel: audio.level,
+    soundHint: audio.soundHint,
+    recentSpeech: audio.recentSpeech,
   }
 }
 

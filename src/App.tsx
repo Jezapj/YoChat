@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import { ChatPanel } from './components/ChatPanel'
 import { ControlBar } from './components/ControlBar'
 import { VideoStage, type VideoSource } from './components/VideoStage'
+import { useAudioAnalysis } from './hooks/useAudioAnalysis'
 import { useAIChat } from './hooks/useAIChat'
 import { useChatSimulator } from './hooks/useChatSimulator'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
@@ -39,13 +40,15 @@ export default function App() {
   const { getVision, vision } = useVisionDetection(mainVideoRef, isLive, {
     genderEnabled: genderChatEnabled,
   })
+  const { getAudio } = useAudioAnalysis(mainVideoRef, isLive)
 
   const getContext = useCallback(
     (): ChatContext => ({
       frame: getAnalysis(),
       vision: getVision(),
+      audio: getAudio(),
     }),
-    [getAnalysis, getVision],
+    [getAnalysis, getVision, getAudio],
   )
 
   const { messages, clearChat, pushChatLine } = useChatSimulator(

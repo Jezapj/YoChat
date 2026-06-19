@@ -1,4 +1,0 @@
-Add multi-provider AI chat with Groq as default
-
-Support Groq, Ollama, Gemini, and OpenAI text-only providers via
-AI_PROVIDER env, with updated health checks and documentation.
