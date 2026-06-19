@@ -1,3 +1,5 @@
+import { SettingsMenu } from './SettingsMenu'
+
 interface ControlBarProps {
   webcamEnabled: boolean
   onWebcamToggle: () => void
@@ -35,64 +37,30 @@ export function ControlBar({
     <header className="control-bar">
       <div className="control-bar__brand">
         <span className="brand-logo">YoChat</span>
-        <span className="brand-tag">Live Reaction Chat</span>
+        {isLive && (
+          <span className="live-pill live-pill--bar">
+            <span className="live-dot" />
+            LIVE
+          </span>
+        )}
       </div>
 
       <div className="control-bar__actions">
-        <button
-          type="button"
-          className={`btn btn--sm${webcamEnabled ? ' btn--active' : ' btn--ghost'}`}
-          onClick={onWebcamToggle}
-          title="Toggle webcam picture-in-picture"
-        >
-          Webcam {webcamEnabled ? 'On' : 'Off'}
-        </button>
-        <button
-          type="button"
-          className={`btn btn--sm${aiChatEnabled ? ' btn--active' : ' btn--ghost'}`}
-          onClick={onAiChatToggle}
-          disabled={!aiAvailable}
-          title={
-            aiAvailable
-              ? `AI highlight messages via ${aiProvider ?? 'provider'}`
-              : 'Set AI_PROVIDER + API key in .env, run npm run dev:full'
-          }
-        >
-          AI Chat {aiChatEnabled ? 'On' : 'Off'}
-        </button>
-        <button
-          type="button"
-          className={`btn btn--sm${genderChatEnabled ? ' btn--active' : ' btn--ghost'}`}
-          onClick={onGenderChatToggle}
-          title="Use gender-specific face roasts when confidence is high (falls back to neutral)"
-        >
-          Edgy Chat
-        </button>
-        <button
-          type="button"
-          className={`btn btn--sm${visionDebug ? ' btn--active' : ' btn--ghost'}`}
-          onClick={onVisionDebugToggle}
-          title="Show face detection overlay"
-        >
-          Vision Debug
-        </button>
-        <button type="button" className="btn btn--sm btn--ghost" onClick={onClearChat}>
-          Clear Chat
-        </button>
-        {aiLoading && (
-          <div className="status-indicator status-indicator--muted">AI thinking…</div>
-        )}
-        {visionLoading && !aiLoading && (
-          <div className="status-indicator status-indicator--muted">
-            Loading vision…
-          </div>
-        )}
-        {isLive && !visionLoading && !aiLoading && (
-          <div className="status-indicator">
-            <span className="status-indicator__dot" />
-            Streaming
-          </div>
-        )}
+        <SettingsMenu
+          webcamEnabled={webcamEnabled}
+          onWebcamToggle={onWebcamToggle}
+          onClearChat={onClearChat}
+          genderChatEnabled={genderChatEnabled}
+          onGenderChatToggle={onGenderChatToggle}
+          visionDebug={visionDebug}
+          onVisionDebugToggle={onVisionDebugToggle}
+          visionLoading={visionLoading}
+          aiChatEnabled={aiChatEnabled}
+          onAiChatToggle={onAiChatToggle}
+          aiAvailable={aiAvailable}
+          aiLoading={aiLoading}
+          aiProvider={aiProvider}
+        />
       </div>
     </header>
   )

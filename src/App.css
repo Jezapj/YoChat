@@ -48,23 +48,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  height: 52px;
+  padding: 0 16px;
+  height: 48px;
   background: var(--black-elevated);
   border-bottom: 1px solid var(--black-border);
   flex-shrink: 0;
   position: relative;
-  z-index: 2;
+  z-index: 20;
 }
 
 .control-bar__brand {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
 }
 
 .brand-logo {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--white);
   letter-spacing: -0.02em;
@@ -73,25 +73,207 @@
 .brand-logo::after {
   content: '';
   display: inline-block;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   background: var(--red);
   border-radius: 50%;
-  margin-left: 4px;
+  margin-left: 3px;
   vertical-align: super;
-  box-shadow: 0 0 8px var(--red-glow);
+  box-shadow: 0 0 6px var(--red-glow);
 }
 
-.brand-tag {
-  font-size: 0.75rem;
-  color: var(--white-dim);
-  font-weight: 500;
+.live-pill--bar {
+  margin-left: 2px;
 }
 
 .control-bar__actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ── Settings Menu ─────────────────────────────────────────── */
+
+.settings-menu {
+  position: relative;
+}
+
+.settings-menu__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--white-dim);
+  border: 1px solid transparent;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.settings-menu__trigger:hover,
+.settings-menu__trigger--open {
+  background: var(--black-surface);
+  color: var(--white);
+  border-color: var(--black-border);
+}
+
+.settings-menu__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  box-shadow: 0 0 8px var(--red-glow);
+}
+
+.settings-menu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 280px;
+  background: var(--black-elevated);
+  border: 1px solid var(--black-border);
+  border-radius: 8px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  padding: 8px 0;
+  animation: menuIn 0.15s ease-out;
+}
+
+.settings-menu__header {
+  padding: 8px 14px 10px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--white-dim);
+}
+
+.settings-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.settings-menu__row:hover:not(.settings-menu__row--disabled) {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.settings-menu__row--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-menu__row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-menu__row-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.settings-menu__row-desc {
+  font-size: 0.6875rem;
+  color: var(--white-dim);
+  line-height: 1.3;
+}
+
+.settings-menu__toggle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  appearance: none;
+  background: var(--black-border);
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.settings-menu__toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white-dim);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.settings-menu__toggle:checked {
+  background: rgba(233, 25, 22, 0.55);
+}
+
+.settings-menu__toggle:checked::after {
+  transform: translateX(16px);
+  background: var(--red-bright);
+  box-shadow: 0 0 8px var(--red-glow);
+}
+
+.settings-menu__toggle:disabled {
+  cursor: not-allowed;
+}
+
+.settings-menu__divider {
+  height: 1px;
+  background: var(--black-border);
+  margin: 6px 0;
+}
+
+.settings-menu__action {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--white-dim);
+  transition: background 0.12s, color 0.12s;
+}
+
+.settings-menu__action:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+}
+
+.settings-menu__footer {
+  padding: 8px 14px 4px;
+  font-size: 0.6875rem;
+  color: var(--white-dim);
+  border-top: 1px solid var(--black-border);
+  margin-top: 6px;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .status-indicator {
