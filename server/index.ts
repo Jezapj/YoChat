@@ -10,13 +10,22 @@ import {
   getActiveProvider,
   getProviderStatus,
 } from './aiProviders.ts'
+import { chatRateLimit, transcribeRateLimit } from './rateLimit.ts'
 import { isTranscriptionAvailable, transcribeWithGroq } from './transcription.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT) || 3001
 
+const corsOrigin = process.env.CORS_ORIGIN
 const app = express()
-app.use(cors())
+app.set('trust proxy', 1)
+app.use(
+  cors(
+    corsOrigin
+      ? { origin: corsOrigin.split(',').map((o) => o.trim()) }
+      : undefined,
+  ),
+)
 app.use(express.json({ limit: '2mb' }))
 
 app.get('/api/health', async (_req, res) => {
@@ -30,7 +39,7 @@ app.get('/api/health', async (_req, res) => {
   })
 })
 
-app.post('/api/transcribe', async (req, res) => {
+app.post('/api/transcribe', transcribeRateLimit, async (req, res) => {
   if (!isTranscriptionAvailable()) {
     res.status(503).json({ error: 'Transcription requires GROQ_API_KEY' })
     return
@@ -55,7 +64,7 @@ app.post('/api/transcribe', async (req, res) => {
   }
 })
 
-app.post('/api/chat', async (req, res) => {
+app.post('/api/chat', chatRateLimit, async (req, res) => {
   const status = await getProviderStatus()
   if (!status.ready) {
     res.status(503).json({

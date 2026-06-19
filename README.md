@@ -54,15 +54,35 @@ Set `AI_PROVIDER` in `.env`:
 | `gemini` | `GEMINI_API_KEY` | Free tier |
 | `openai` | `OPENAI_API_KEY` | Paid |
 
-### Production
+### Production (Render / Railway)
 
 ```bash
 npm run build
 npm start
 ```
 
-Serves the built app and API on port 3001 (set `PORT` in `.env`).
+Serves the built app and API on `PORT` (Render sets this automatically).
 
+**Render setup:**
+1. New **Web Service** → connect repo
+2. Build command: `npm install && npm run build`
+3. Start command: `npm start`
+4. Add env vars from `.env.example` (`GROQ_API_KEY`, `AI_PROVIDER`, etc.)
+
+### Rate limiting
+
+AI routes are rate-limited **per IP** to protect your API keys:
+
+| Route | Default limit |
+|-------|----------------|
+| `POST /api/chat` | 12 requests / minute |
+| `POST /api/transcribe` | 8 requests / minute |
+
+Tune via env: `RATE_LIMIT_CHAT_MAX`, `RATE_LIMIT_TRANSCRIBE_MAX`, and `*_WINDOW_MS`.
+
+429 responses include `Retry-After` and `X-RateLimit-*` headers. Normal single-user AI Chat stays well under these limits.
+
+Optional: set `CORS_ORIGIN` to your Render URL in production.
 ## How It Works
 
 ### Pixel analysis (~800ms)
