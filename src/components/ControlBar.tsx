@@ -12,6 +12,7 @@ interface ControlBarProps {
   onAiChatToggle: () => void
   aiAvailable: boolean
   aiLoading: boolean
+  aiProvider: string | null
 }
 
 export function ControlBar({
@@ -28,6 +29,7 @@ export function ControlBar({
   onAiChatToggle,
   aiAvailable,
   aiLoading,
+  aiProvider,
 }: ControlBarProps) {
   return (
     <header className="control-bar">
@@ -52,8 +54,8 @@ export function ControlBar({
           disabled={!aiAvailable}
           title={
             aiAvailable
-              ? 'Occasional AI-generated highlight messages'
-              : 'Set OPENAI_API_KEY and run npm run dev:full'
+              ? `AI highlight messages via ${aiProvider ?? 'provider'}`
+              : 'Set AI_PROVIDER + API key in .env, run npm run dev:full'
           }
         >
           AI Chat {aiChatEnabled ? 'On' : 'Off'}

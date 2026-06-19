@@ -54,9 +54,8 @@ export default function App() {
     { genderEnabled: genderChatEnabled },
   )
 
-  const { aiAvailable, aiLoading } = useAIChat({
+  const { aiAvailable, aiLoading, aiProvider } = useAIChat({
     enabled: aiChatEnabled && isLive,
-    videoRef: mainVideoRef,
     getContext,
     pushChatLine,
   })
@@ -82,6 +81,7 @@ export default function App() {
         onAiChatToggle={() => setAiChatEnabled((v) => !v)}
         aiAvailable={aiAvailable}
         aiLoading={aiLoading}
+        aiProvider={aiProvider}
       />
 
       <main className="app-main">

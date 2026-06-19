@@ -9,7 +9,7 @@ A Twitch-style live reaction chat that streams emotes and messages in response t
 - **Live chat simulation** that reacts to brightness, motion, and color in the video
 - **Face detection** (BlazeFace) drives on-camera chat roasts
 - **Animal & object detection** (COCO-SSD) triggers pet/object reaction lines
-- **AI Chat** — optional GPT-4o-mini highlight messages (server-side API key)
+- **AI Chat** — optional highlight messages via Groq, Ollama, Gemini, or OpenAI
 - **Edgy Chat** toggle — optional gender-specific face roasts
 - **Vision Debug** overlay with color-coded bounding boxes
 - Twitch-inspired red / white / black UI
@@ -26,14 +26,25 @@ Open **http://localhost:5173**
 - `npm run dev` — frontend only (templates + vision, no AI)
 - `npm run dev:full` — frontend + API server (required for AI Chat)
 
-### AI Chat setup
+### AI Chat setup (Groq recommended — free tier)
 
 1. Copy `.env.example` to `.env`
-2. Add your `OPENAI_API_KEY`
+2. Set `AI_PROVIDER=groq` and add your `GROQ_API_KEY` from [console.groq.com](https://console.groq.com)
 3. Run `npm run dev:full`
 4. Toggle **AI Chat** in the toolbar
 
-AI messages appear as highlighted chat lines every ~18–28s alongside the template chat. About 35% of AI requests include a screenshot for vision context.
+AI messages appear as highlighted chat lines every ~18–28s. The model receives text context from mood + vision detections (face, animal, object) — no screenshots sent.
+
+### Other AI providers
+
+Set `AI_PROVIDER` in `.env`:
+
+| Provider | Key / setup | Cost |
+|----------|-------------|------|
+| `groq` (default) | `GROQ_API_KEY` | Free tier |
+| `ollama` | Run `ollama pull llama3.2` locally | Free |
+| `gemini` | `GEMINI_API_KEY` | Free tier |
+| `openai` | `OPENAI_API_KEY` | Paid |
 
 ### Production
 
@@ -60,7 +71,7 @@ Brightness, motion, and red dominance drive mood-based template chat.
 
 - React 19 + TypeScript + Vite
 - TensorFlow.js (BlazeFace + COCO-SSD)
-- Express API proxy for OpenAI (keeps API key off the client)
+- Express API with pluggable AI providers (keys stay server-side)
 - face-api (lazy-loaded) for optional gender estimation
 
 ## Controls
@@ -68,7 +79,7 @@ Brightness, motion, and red dominance drive mood-based template chat.
 | Control | Description |
 |---------|-------------|
 | Webcam | PiP webcam overlay |
-| AI Chat | GPT highlight messages (needs API server + key) |
+| AI Chat | AI highlight messages (needs API server + provider key) |
 | Edgy Chat | Gender-specific face roasts |
 | Vision Debug | Detection boxes — red face, yellow animal, blue object |
 | Clear Chat | Reset the chat feed |

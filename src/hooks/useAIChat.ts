@@ -4,7 +4,6 @@ import type { AIChatPayload, AIHealthResponse } from '../types/aiChat'
 
 const AI_INTERVAL_MIN_MS = 18_000
 const AI_INTERVAL_MAX_MS = 28_000
-const VISION_CHANCE = 0.35
 
 function motionLevel(motion: number): string {
   if (motion > 0.12) return 'high'
@@ -12,27 +11,7 @@ function motionLevel(motion: number): string {
   return 'low'
 }
 
-function captureFrame(video: HTMLVideoElement): string | undefined {
-  const w = video.videoWidth
-  const h = video.videoHeight
-  if (!w || !h) return undefined
-
-  const canvas = document.createElement('canvas')
-  const scale = Math.min(1, 480 / w)
-  canvas.width = Math.round(w * scale)
-  canvas.height = Math.round(h * scale)
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return undefined
-
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.55)
-  return dataUrl.split(',')[1]
-}
-
-function buildPayload(
-  context: ChatContext,
-  image?: string,
-): AIChatPayload {
+function buildPayload(context: ChatContext): AIChatPayload {
   const { frame, vision } = context
   return {
     mood: frame.mood,
@@ -40,24 +19,22 @@ function buildPayload(
     hasFace: vision.hasFace,
     primaryAnimal: vision.primaryAnimal,
     primaryObject: vision.primaryObject,
-    ...(image ? { image } : {}),
   }
 }
 
 interface UseAIChatOptions {
   enabled: boolean
-  videoRef: React.RefObject<HTMLVideoElement | null>
   getContext: () => ChatContext
   pushChatLine: (text: string, isHighlight?: boolean) => void
 }
 
 export function useAIChat({
   enabled,
-  videoRef,
   getContext,
   pushChatLine,
 }: UseAIChatOptions) {
   const [aiAvailable, setAiAvailable] = useState(false)
+  const [aiProvider, setAiProvider] = useState<string | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
   const enabledRef = useRef(enabled)
   const inFlightRef = useRef(false)
@@ -69,8 +46,12 @@ export function useAIChat({
       .then((r) => (r.ok ? r.json() : null))
       .then((data: AIHealthResponse | null) => {
         setAiAvailable(Boolean(data?.ai))
+        setAiProvider(data?.provider ?? null)
       })
-      .catch(() => setAiAvailable(false))
+      .catch(() => {
+        setAiAvailable(false)
+        setAiProvider(null)
+      })
   }, [])
 
   const requestHighlight = useCallback(async () => {
@@ -80,12 +61,7 @@ export function useAIChat({
     setAiLoading(true)
 
     try {
-      const context = getContext()
-      const video = videoRef.current
-      const includeVision = Math.random() < VISION_CHANCE
-      const image =
-        includeVision && video ? captureFrame(video) : undefined
-      const payload = buildPayload(context, image)
+      const payload = buildPayload(getContext())
 
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -105,7 +81,7 @@ export function useAIChat({
       inFlightRef.current = false
       setAiLoading(false)
     }
-  }, [getContext, videoRef, pushChatLine])
+  }, [getContext, pushChatLine])
 
   useEffect(() => {
     if (!enabled || !aiAvailable) return
@@ -131,5 +107,5 @@ export function useAIChat({
     }
   }, [enabled, aiAvailable, requestHighlight])
 
-  return { aiAvailable, aiLoading }
+  return { aiAvailable, aiLoading, aiProvider }
 }

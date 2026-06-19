@@ -4,14 +4,17 @@ export interface AIChatPayload {
   hasFace: boolean
   primaryAnimal: string | null
   primaryObject: string | null
-  image?: string
 }
 
 export interface AIChatResponse {
   message: string
 }
 
+export type AIProvider = 'groq' | 'ollama' | 'gemini' | 'openai'
+
 export interface AIHealthResponse {
   ok: boolean
   ai: boolean
+  provider?: AIProvider
+  configured?: boolean
 }
