@@ -10,7 +10,8 @@ import {
   getActiveProvider,
   getProviderStatus,
 } from './aiProviders.ts'
-import { chatRateLimit, transcribeRateLimit } from './rateLimit.ts'
+import { chatRateLimit, sceneRateLimit, transcribeRateLimit } from './rateLimit.ts'
+import { generateSceneChats } from './sceneChat.ts'
 import { isTranscriptionAvailable, transcribeWithGroq } from './transcription.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -26,7 +27,7 @@ app.use(
       : undefined,
   ),
 )
-app.use(express.json({ limit: '2mb' }))
+app.use(express.json({ limit: '4mb' }))
 
 app.get('/api/health', async (_req, res) => {
   const status = await getProviderStatus()
@@ -61,6 +62,31 @@ app.post('/api/transcribe', transcribeRateLimit, async (req, res) => {
   } catch (err) {
     console.error('Transcription error:', err)
     res.status(502).json({ error: 'Transcription failed' })
+  }
+})
+
+app.post('/api/scene', sceneRateLimit, async (req, res) => {
+  const status = await getProviderStatus()
+  if (!status.ready) {
+    res.status(503).json({
+      error: `AI provider "${status.provider}" is not ready — check your .env`,
+    })
+    return
+  }
+
+  const body = req.body as ChatGenerationContext & { image?: string }
+  const image =
+    typeof body.image === 'string' && body.image.length > 80
+      ? body.image
+      : undefined
+
+  try {
+    const result = await generateSceneChats(body, image)
+    res.json(result)
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Scene analysis failed'
+    console.error('Scene API error:', err)
+    res.status(502).json({ error: detail.slice(0, 400) })
   }
 })
 

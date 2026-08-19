@@ -104,7 +104,7 @@ async function callOpenAICompatible(
     },
     body: JSON.stringify({
       model,
-      max_tokens: 40,
+        max_completion_tokens: 40,
       temperature: 1.1,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
@@ -130,7 +130,7 @@ async function generateWithGroq(userPrompt: string): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) throw new Error('GROQ_API_KEY is not set')
 
-  const model = process.env.GROQ_MODEL ?? 'llama-3.1-8b-instant'
+  const model = process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b'
   return callOpenAICompatible(
     'https://api.groq.com/openai/v1/chat/completions',
     apiKey,
@@ -185,7 +185,7 @@ async function generateWithGemini(userPrompt: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) throw new Error('GEMINI_API_KEY is not set')
 
-  const model = process.env.GEMINI_MODEL ?? 'gemini-2.0-flash'
+  const model = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite'
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
     {

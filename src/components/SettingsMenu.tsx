@@ -14,6 +14,8 @@ interface SettingsMenuProps {
   aiAvailable: boolean
   aiLoading: boolean
   aiProvider: string | null
+  highlightAiChat: boolean
+  onHighlightAiChatToggle: () => void
 }
 
 interface ToggleRowProps {
@@ -66,6 +68,8 @@ export function SettingsMenu({
   aiAvailable,
   aiLoading,
   aiProvider,
+  highlightAiChat,
+  onHighlightAiChatToggle,
 }: SettingsMenuProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -73,6 +77,7 @@ export function SettingsMenu({
   const activeCount = [
     webcamEnabled,
     aiChatEnabled,
+    highlightAiChat,
     genderChatEnabled,
     visionDebug,
   ].filter(Boolean).length
@@ -129,12 +134,19 @@ export function SettingsMenu({
             label="AI Chat"
             description={
               aiAvailable
-                ? `Highlight lines via ${aiProvider ?? 'provider'}`
+                ? `Scene-aware lines via ${aiProvider ?? 'provider'}`
                 : 'Requires API server + key'
             }
             checked={aiChatEnabled}
             disabled={!aiAvailable}
             onChange={onAiChatToggle}
+          />
+          <ToggleRow
+            label="Highlight AI Chat"
+            description="Glow on AI-generated lines"
+            checked={highlightAiChat}
+            disabled={!aiChatEnabled}
+            onChange={onHighlightAiChatToggle}
           />
           <ToggleRow
             label="Edgy Chat"

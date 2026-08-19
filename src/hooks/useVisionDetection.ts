@@ -140,7 +140,10 @@ async function loadGenderModel(): Promise<typeof import('@vladmandic/face-api')>
   if (!genderModelPromise) {
     genderModelPromise = (async () => {
       const faceapi = await import('@vladmandic/face-api')
-      await faceapi.nets.ageGenderNet.loadFromUri(MODEL_URL)
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.ageGenderNet.loadFromUri(MODEL_URL),
+      ])
       return faceapi
     })()
   }

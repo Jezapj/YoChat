@@ -7,6 +7,7 @@ export interface AIChatPayload {
   audioLevel?: string
   soundHint?: string | null
   recentSpeech?: string | null
+  image?: string
 }
 
 export interface AIChatResponse {

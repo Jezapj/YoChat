@@ -49,16 +49,16 @@ function createMessage(text: string, isHighlight = false): ChatMessage {
 
 function moodBurstRate(mood: SceneMood, motion: number): number {
   const base: Record<SceneMood, number> = {
-    hype: 0.85,
-    action: 0.9,
-    funny: 0.7,
-    bright: 0.5,
-    dark: 0.55,
-    confused: 0.4,
-    calm: 0.25,
-    wholesome: 0.35,
+    hype: 0.48,
+    action: 0.52,
+    funny: 0.38,
+    bright: 0.28,
+    dark: 0.3,
+    confused: 0.22,
+    calm: 0.14,
+    wholesome: 0.2,
   }
-  return base[mood] + motion * 0.5
+  return base[mood] + motion * 0.25
 }
 
 function generateForMood(mood: SceneMood): string {
@@ -191,31 +191,31 @@ export function useChatSimulator(
 
       const rate = moodBurstRate(dominant, motion)
 
-      if (Math.random() < rate * 0.35) {
-        burstRef.current = 3 + Math.floor(Math.random() * 6)
+      if (Math.random() < rate * 0.2) {
+        burstRef.current = 2 + Math.floor(Math.random() * 3)
       }
 
       if (burstRef.current > 0) {
         burstRef.current--
-        const count = 1 + Math.floor(Math.random() * 2)
+        const count = Math.random() < 0.28 ? 2 : 1
         for (let i = 0; i < count; i++) {
           setTimeout(() => {
             pushMessage(createMessage(generateMessage(dominant)))
-          }, i * (80 + Math.random() * 120))
+          }, i * (180 + Math.random() * 220))
         }
-      } else if (Math.random() < 0.12) {
+      } else if (Math.random() < 0.075) {
         pushMessage(createMessage(generateMessage(dominant)))
       }
 
-      if (motion > 0.15 && Math.random() < 0.08) {
+      if (motion > 0.15 && Math.random() < 0.04) {
         pushMessage(createMessage('HOLY', true))
       }
 
-      if (Math.random() < 0.04) {
+      if (Math.random() < 0.022) {
         pushMessage(createMessage(pickRandom(SKULL_LINES)))
       }
 
-      if (vision.hasFace && Math.random() < 0.04) {
+      if (vision.hasFace && Math.random() < 0.03) {
         const faceLine = tryFaceModifier()
         if (faceLine) {
           setTimeout(
@@ -242,8 +242,15 @@ export function useChatSimulator(
       }
     }
 
-    const id = setInterval(tick, 600 + Math.random() * 400)
-    return () => clearInterval(id)
+    let timer: ReturnType<typeof setTimeout>
+    const schedule = () => {
+      timer = setTimeout(() => {
+        tick()
+        schedule()
+      }, 1400 + Math.random() * 900)
+    }
+    schedule()
+    return () => clearTimeout(timer)
   }, [
     active,
     getContext,

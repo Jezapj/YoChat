@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChatMessage } from '../data/chatData'
 import { Badge } from './Badge'
 
@@ -45,18 +45,30 @@ interface ChatPanelProps {
 
 export function ChatPanel({ messages, viewerCount, isLive }: ChatPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const atBottomRef = useRef(true)
+  const pinnedRef = useRef(true)
+  const [pinned, setPinned] = useState(true)
 
   useEffect(() => {
     const el = scrollRef.current
-    if (!el || !atBottomRef.current) return
+    if (!el || !pinnedRef.current) return
     el.scrollTop = el.scrollHeight
   }, [messages])
 
   const handleScroll = () => {
     const el = scrollRef.current
     if (!el) return
-    atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    if (atBottom === pinnedRef.current) return
+    pinnedRef.current = atBottom
+    setPinned(atBottom)
+  }
+
+  const jumpToLatest = () => {
+    const el = scrollRef.current
+    if (!el) return
+    pinnedRef.current = true
+    setPinned(true)
+    el.scrollTop = el.scrollHeight
   }
 
   return (
@@ -78,18 +90,30 @@ export function ChatPanel({ messages, viewerCount, isLive }: ChatPanelProps) {
         </div>
       </header>
 
-      <div
-        className="chat-messages"
-        ref={scrollRef}
-        onScroll={handleScroll}
-      >
-        {messages.length === 0 ? (
-          <div className="chat-empty">
-            <p>Chat will react to your video</p>
-            <p className="chat-empty__hint">Share screen or upload to start</p>
-          </div>
-        ) : (
-          messages.map((msg) => <ChatMessageRow key={msg.id} message={msg} />)
+      <div className="chat-body">
+        <div
+          className="chat-messages"
+          ref={scrollRef}
+          onScroll={handleScroll}
+        >
+          {messages.length === 0 ? (
+            <div className="chat-empty">
+              <p>Chat will react to your video</p>
+              <p className="chat-empty__hint">Share screen or upload to start</p>
+            </div>
+          ) : (
+            messages.map((msg) => <ChatMessageRow key={msg.id} message={msg} />)
+          )}
+        </div>
+
+        {!pinned && messages.length > 0 && (
+          <button
+            type="button"
+            className="chat-jump"
+            onClick={jumpToLatest}
+          >
+            Latest messages
+          </button>
         )}
       </div>
 

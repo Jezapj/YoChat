@@ -95,3 +95,9 @@ export const transcribeRateLimit = createRateLimiter({
   windowMs: envInt('RATE_LIMIT_TRANSCRIBE_WINDOW_MS', 60_000),
   max: envInt('RATE_LIMIT_TRANSCRIBE_MAX', 8),
 })
+
+export const sceneRateLimit = createRateLimiter({
+  name: 'scene',
+  windowMs: envInt('RATE_LIMIT_SCENE_WINDOW_MS', 60_000),
+  max: envInt('RATE_LIMIT_SCENE_MAX', 3),
+})

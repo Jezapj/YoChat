@@ -4,6 +4,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   position: relative;
   background: var(--black);
 }
@@ -63,23 +65,19 @@
   gap: 10px;
 }
 
+.brand-mark {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
 .brand-logo {
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--white);
   letter-spacing: -0.02em;
-}
-
-.brand-logo::after {
-  content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  background: var(--red);
-  border-radius: 50%;
-  margin-left: 3px;
-  vertical-align: super;
-  box-shadow: 0 0 6px var(--red-glow);
 }
 
 .live-pill--bar {
@@ -90,6 +88,91 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--black-surface);
+}
+
+.icon-btn--muted,
+.icon-btn:disabled {
+  color: var(--white-dim);
+}
+
+.volume-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.volume-controls[data-disabled] {
+  opacity: 0.45;
+}
+
+.volume-slider {
+  width: 88px;
+  height: 4px;
+  appearance: none;
+  background: var(--black-border);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  accent-color: var(--red);
+}
+
+.volume-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 8px var(--red-glow);
+}
+
+.volume-slider:disabled {
+  cursor: not-allowed;
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--black-border);
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.view-toggle__btn {
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--white-dim);
+  background: transparent;
+}
+
+.view-toggle__btn:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.view-toggle__btn--active {
+  color: var(--white);
+  background: rgba(233, 25, 22, 0.2);
+}
+
+.view-toggle__btn + .view-toggle__btn {
+  border-left: 1px solid var(--black-border);
 }
 
 /* ── Settings Menu ─────────────────────────────────────────── */
@@ -559,6 +642,8 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   background: var(--black-elevated);
   border-left: 1px solid var(--black-border);
 }
@@ -621,13 +706,40 @@
 
 /* ── Chat Messages ────────────────────────────────────────── */
 
+.chat-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .chat-messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 8px 12px;
-  scroll-behavior: smooth;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  overflow-anchor: none;
+}
+
+.chat-jump {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px var(--red-glow);
 }
 
 .chat-messages::-webkit-scrollbar {
@@ -785,24 +897,246 @@
   }
 }
 
-/* ── Responsive ───────────────────────────────────────────── */
+.app-main--video .chat-panel,
+.app-main--chat .video-stage {
+  display: none;
+}
+
+.app-main--video .video-stage,
+.app-main--chat .chat-panel {
+  flex: 1;
+  width: auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.app-main--video .video-frame {
+  flex: 1;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+}
 
 @media (max-width: 900px) {
+  .app {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .app-glow--right {
+    right: 0;
+    width: 180px;
+    height: 180px;
+  }
+
+  .control-bar {
+    height: 44px;
+    padding: 0 10px;
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-logo {
+    font-size: 1rem;
+  }
+
+  .live-pill--bar {
+    display: none;
+  }
+
+  .settings-menu__panel {
+    width: min(280px, calc(100vw - 16px));
+    max-height: min(70dvh, 420px);
+    overflow-y: auto;
+  }
+
   .app-main {
     flex-direction: column;
+    min-height: 0;
+  }
+
+  .video-stage {
+    flex: 0 0 auto;
+    max-height: 38dvh;
+    position: relative;
+  }
+
+  .video-frame {
+    flex: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 38dvh;
+    width: 100%;
+  }
+
+  .video-placeholder {
+    padding: 16px 20px;
+    gap: 8px;
+  }
+
+  .video-placeholder__icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 0;
+  }
+
+  .video-placeholder h2 {
+    font-size: 1.125rem;
+  }
+
+  .video-placeholder p {
+    font-size: 0.8125rem;
+  }
+
+  .video-placeholder__actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 280px;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .video-placeholder__actions .btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .video-toolbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    padding: 8px 10px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+    border-top: none;
+  }
+
+  .webcam-pip {
+    width: 88px;
+    height: 66px;
+    bottom: 44px;
+    right: 8px;
   }
 
   .chat-panel {
     width: 100%;
-    height: 280px;
+    height: auto;
+    flex: 1;
+    min-height: 0;
     border-left: none;
     border-top: 1px solid var(--black-border);
   }
 
-  .webcam-pip {
-    width: 120px;
-    height: 90px;
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .chat-header__title {
+    margin-bottom: 0;
+  }
+
+  .chat-messages {
+    padding: 6px 12px 16px;
+    mask-image: none;
+  }
+
+  .chat-message {
+    padding: 7px 2px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .chat-badge {
+    font-size: 0.6875rem;
+    padding: 2px 5px;
+  }
+
+  .chat-input-area {
+    display: none;
+  }
+
+  .chat-jump {
     bottom: 12px;
-    right: 12px;
+    padding: 10px 16px;
+    font-size: 0.8125rem;
+  }
+
+  .brand-logo {
+    display: none;
+  }
+
+  .volume-slider {
+    width: 64px;
+  }
+
+  .view-toggle__btn {
+    padding: 6px 8px;
+  }
+
+  .app-main--video .video-stage {
+    flex: 1;
+    max-height: none;
+  }
+
+  .app-main--video .video-frame {
+    flex: 1;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .app-main--video .video-toolbar {
+    position: absolute;
+  }
+
+  .app-main--chat .chat-panel {
+    flex: 1;
+    width: 100%;
+    border-top: none;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .app-main {
+    flex-direction: row;
+  }
+
+  .video-stage {
+    flex: 1 1 58%;
+    max-height: none;
+    min-width: 0;
+  }
+
+  .video-frame {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .chat-panel {
+    flex: 0 0 min(42%, 320px);
+    width: min(42%, 320px);
+    border-top: none;
+    border-left: 1px solid var(--black-border);
+  }
+
+  .webcam-pip {
+    bottom: 12px;
+  }
+
+  .app-main--video .video-stage,
+  .app-main--chat .chat-panel {
+    flex: 1 1 100%;
+    width: 100%;
+    max-height: none;
   }
 }

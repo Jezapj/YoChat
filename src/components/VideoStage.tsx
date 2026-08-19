@@ -12,6 +12,8 @@ interface VideoStageProps {
   onSourceChange: (source: VideoSource) => void
   vision: VisionContext
   visionDebug: boolean
+  muted: boolean
+  volume: number
 }
 
 export function VideoStage({
@@ -22,10 +24,13 @@ export function VideoStage({
   onSourceChange,
   vision,
   visionDebug,
+  muted,
+  volume,
 }: VideoStageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const screenStreamRef = useRef<MediaStream | null>(null)
   const webcamStreamRef = useRef<MediaStream | null>(null)
+  const fileUrlRef = useRef<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const stopStream = (stream: MediaStream | null) => {
@@ -37,6 +42,8 @@ export function VideoStage({
       const video = mainVideoRef.current
       if (!video) return
       video.srcObject = stream
+      video.muted = muted
+      video.volume = volume
       void video.play().catch(() => {})
       onSourceChange(
         stream.getVideoTracks()[0]?.label.toLowerCase().includes('screen')
@@ -44,7 +51,7 @@ export function VideoStage({
           : 'file',
       )
     },
-    [mainVideoRef, onSourceChange],
+    [mainVideoRef, onSourceChange, muted, volume],
   )
 
   const startScreenShare = async () => {
@@ -75,7 +82,12 @@ export function VideoStage({
     const video = mainVideoRef.current
     if (!video) return
     video.srcObject = null
-    video.src = URL.createObjectURL(file)
+    if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current)
+    const url = URL.createObjectURL(file)
+    fileUrlRef.current = url
+    video.src = url
+    video.muted = muted
+    video.volume = volume
     void video.play().catch(() => {})
     onSourceChange('file')
   }
@@ -106,6 +118,14 @@ export function VideoStage({
   }
 
   useEffect(() => {
+    const video = mainVideoRef.current
+    if (!video) return
+    video.muted = muted
+    video.volume = volume
+    if (!muted) void video.play().catch(() => {})
+  }, [muted, volume, mainVideoRef, source])
+
+  useEffect(() => {
     if (webcamEnabled) void startWebcam()
     else stopWebcam()
     return () => stopWebcam()
@@ -116,6 +136,7 @@ export function VideoStage({
     return () => {
       stopStream(screenStreamRef.current)
       stopStream(webcamStreamRef.current)
+      if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current)
     }
   }, [])
 
@@ -128,7 +149,7 @@ export function VideoStage({
           ref={mainVideoRef}
           className="main-video"
           playsInline
-          muted
+          muted={muted}
           loop={source === 'file'}
         />
 

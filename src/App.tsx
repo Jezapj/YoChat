@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { ChatPanel } from './components/ChatPanel'
-import { ControlBar } from './components/ControlBar'
+import { ControlBar, type StageFocus } from './components/ControlBar'
 import { VideoStage, type VideoSource } from './components/VideoStage'
 import { useAudioAnalysis } from './hooks/useAudioAnalysis'
 import { useAIChat } from './hooks/useAIChat'
@@ -34,6 +34,10 @@ export default function App() {
   const [genderChatEnabled, setGenderChatEnabled] = useState(false)
   const [visionDebug, setVisionDebug] = useState(false)
   const [aiChatEnabled, setAiChatEnabled] = useState(false)
+  const [highlightAiChat, setHighlightAiChat] = useState(false)
+  const [stageFocus, setStageFocus] = useState<StageFocus>('split')
+  const [muted, setMuted] = useState(true)
+  const [volume, setVolume] = useState(0.8)
 
   const isLive = source !== 'none'
   const { getAnalysis } = useVideoAnalysis(mainVideoRef, isLive)
@@ -59,8 +63,10 @@ export default function App() {
 
   const { aiAvailable, aiLoading, aiProvider } = useAIChat({
     enabled: aiChatEnabled && isLive,
+    videoRef: mainVideoRef,
     getContext,
     pushChatLine,
+    highlightMessages: highlightAiChat,
   })
 
   const viewerCount = useViewerCount(isLive)
@@ -85,9 +91,18 @@ export default function App() {
         aiAvailable={aiAvailable}
         aiLoading={aiLoading}
         aiProvider={aiProvider}
+        highlightAiChat={highlightAiChat}
+        onHighlightAiChatToggle={() => setHighlightAiChat((v) => !v)}
+        stageFocus={stageFocus}
+        onStageFocusChange={setStageFocus}
+        muted={muted}
+        volume={volume}
+        onMutedChange={setMuted}
+        onVolumeChange={setVolume}
+        audioEnabled={isLive}
       />
 
-      <main className="app-main">
+      <main className={`app-main${stageFocus !== 'split' ? ` app-main--${stageFocus}` : ''}`}>
         <VideoStage
           mainVideoRef={mainVideoRef}
           webcamVideoRef={webcamVideoRef}
@@ -96,6 +111,8 @@ export default function App() {
           onSourceChange={setSource}
           vision={vision}
           visionDebug={visionDebug}
+          muted={muted}
+          volume={volume}
         />
         <ChatPanel messages={messages} viewerCount={viewerCount} isLive={isLive} />
       </main>
